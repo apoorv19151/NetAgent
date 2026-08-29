@@ -1,5 +1,26 @@
 # Improvement Changelog
 
+## [2026-08-29] Decision: Preserve directional evidence within flows
+
+**What we did:** Added `DirectionStats` as a separate model and made each
+`Flow` track statistics independently for `A → B` and `B → A`.
+
+**Why:** A flow represents a network conversation, but direction contains
+important diagnostic information. For example, repeated SYN packets from
+A to B with no SYN-ACK packets from B to A are materially different from a
+successful TCP handshake or an explicit RST response. Aggregating packets
+without preserving direction would lose this evidence.
+
+`DirectionStats` is kept separate from `Flow` because directional packet,
+byte, and TCP flag statistics form a coherent domain object that can be
+updated independently for each side of a conversation.
+
+**Evidence:** Flow tests cover successful TCP handshakes, SYNs without
+responses, RST responses, bidirectional traffic, and one-way UDP traffic.
+All 10 parser and flow tests pass.
+
+---
+
 ## [2026-08-29] Decision: Establish a `src/` package layout
 
 **What we did:** Adopted a `src/` layout with `pyproject.toml` and a setuptools

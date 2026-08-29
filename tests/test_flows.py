@@ -1,0 +1,203 @@
+import pytest
+
+from netagent.flows import aggregate_flows
+from netagent.models import Packet
+
+def test_successful_tcp_handshake():
+    packets = [
+        Packet(
+            timestamp=1.0,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=74,
+            src_port=12345,
+            dst_port=443,
+            tcp_flags="S",
+        ),
+        Packet(
+            timestamp=1.1,
+            src_ip="10.0.0.2",
+            dst_ip="10.0.0.1",
+            protocol="6",
+            length=74,
+            src_port=443,
+            dst_port=12345,
+            tcp_flags="SA",
+        ),
+        Packet(
+            timestamp=1.2,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=60,
+            src_port=12345,
+            dst_port=443,
+            tcp_flags="A",
+        ),
+    ]
+
+    flows = aggregate_flows(packets)
+
+    assert len(flows) == 1
+
+    flow = flows[0]
+
+    assert flow.total_packets == 3
+    assert flow.total_bytes == 208
+    assert flow.start_time == 1.0
+    assert flow.end_time == 1.2
+    assert flow.duration == pytest.approx(0.2)
+
+    assert flow.a_to_b.packet_count == 2
+    assert flow.a_to_b.syn_count == 1
+    assert flow.a_to_b.ack_count == 1
+
+    assert flow.b_to_a.packet_count == 1
+    assert flow.b_to_a.syn_ack_count == 1
+
+def test_syn_without_response():
+    packets = [
+        Packet(
+            timestamp=1.0,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=74,
+            src_port=12345,
+            dst_port=443,
+            tcp_flags="S",
+        ),
+        Packet(
+            timestamp=2.0,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=74,
+            src_port=12346,
+            dst_port=443,
+            tcp_flags="S",
+        ),
+    ]
+
+    flows = aggregate_flows(packets)
+
+    assert len(flows) == 2
+
+    for flow in flows:
+        assert flow.a_to_b.syn_count == 1
+        assert flow.b_to_a.packet_count == 0
+        assert flow.b_to_a.syn_ack_count == 0
+
+def test_rst_response():
+    packets = [
+        Packet(
+            timestamp=1.0,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=74,
+            src_port=12345,
+            dst_port=443,
+            tcp_flags="S",
+        ),
+        Packet(
+            timestamp=1.1,
+            src_ip="10.0.0.2",
+            dst_ip="10.0.0.1",
+            protocol="6",
+            length=54,
+            src_port=443,
+            dst_port=12345,
+            tcp_flags="R",
+        ),
+    ]
+
+    flows = aggregate_flows(packets)
+
+    assert len(flows) == 1
+
+    flow = flows[0]
+
+    assert flow.a_to_b.syn_count == 1
+    assert flow.b_to_a.rst_count == 1
+
+def test_bidirectional_application_traffic():
+    packets = [
+        Packet(
+            timestamp=1.0,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=100,
+            src_port=12345,
+            dst_port=443,
+        ),
+        Packet(
+            timestamp=1.1,
+            src_ip="10.0.0.2",
+            dst_ip="10.0.0.1",
+            protocol="6",
+            length=200,
+            src_port=443,
+            dst_port=12345,
+        ),
+        Packet(
+            timestamp=1.2,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=150,
+            src_port=12345,
+            dst_port=443,
+        ),
+    ]
+
+    flows = aggregate_flows(packets)
+
+    assert len(flows) == 1
+
+    flow = flows[0]
+
+    assert flow.a_to_b.packet_count == 2
+    assert flow.a_to_b.byte_count == 250
+
+    assert flow.b_to_a.packet_count == 1
+    assert flow.b_to_a.byte_count == 200
+
+    assert flow.total_packets == 3
+    assert flow.total_bytes == 450
+
+def test_udp_one_way_traffic():
+    packets = [
+        Packet(
+            timestamp=1.0,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="17",
+            length=80,
+            src_port=53000,
+            dst_port=53,
+        ),
+        Packet(
+            timestamp=1.1,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="17",
+            length=90,
+            src_port=53000,
+            dst_port=53,
+        ),
+    ]
+
+    flows = aggregate_flows(packets)
+
+    assert len(flows) == 1
+
+    flow = flows[0]
+
+    assert flow.a_to_b.packet_count == 2
+    assert flow.a_to_b.byte_count == 170
+
+    assert flow.b_to_a.packet_count == 0
+    assert flow.b_to_a.byte_count == 0
