@@ -2,12 +2,32 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 from agent.analyzer import analyze_evidence, select_baseline_flows
 from agent.trajectory import write_trajectory
 from netagent.evidence import flows_to_evidence
 from netagent.flows import aggregate_flows
 from netagent.parser import parse_pcap
+
+def next_trajectory_path() -> str:
+    trajectory_dir = Path("trajectories")
+    trajectory_dir.mkdir(parents=True, exist_ok=True)
+
+    existing_numbers = []
+
+    for path in trajectory_dir.glob("baseline_run_*.jsonl"):
+        try:
+            number = int(path.stem.split("_")[-1])
+            existing_numbers.append(number)
+        except ValueError:
+            pass
+
+    next_number = max(existing_numbers, default=0) + 1
+
+    return str(
+        trajectory_dir / f"baseline_run_{next_number:03d}.jsonl"
+    )
 
 def main() -> None:
     if len(sys.argv) != 2:
@@ -98,7 +118,7 @@ def main() -> None:
         }
     )
 
-    trajectory_path = "trajectories/baseline_run_001.jsonl"
+    trajectory_path = next_trajectory_path()
     write_trajectory(trajectory_path, trajectory)
 
     output = {
