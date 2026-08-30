@@ -1,5 +1,28 @@
 # Improvement Changelog
 
+## [2026-08-30] Decision: Validate IPv6 parsing and flow aggregation against real PCAP traffic
+
+**What we did:** Added IPv6 TCP and UDP parsing and flow-aggregation coverage, then
+validated the implementation against `data/real/mac_small.pcap` using `tshark`.
+
+**Why:** Unit tests verify expected behavior on controlled packets, but real PCAP
+validation is needed to confirm that IPv6 addresses, transport protocols, ports,
+packet sizes, directions, and flow aggregation are handled correctly on observed
+traffic.
+
+**Evidence:** The real PCAP contains IPv6 TCP, UDP, and ICMPv6 traffic. NetAgent
+parsed the capture into 60 flows from 709 packets, including 14 ICMPv6, 95 UDP,
+and 600 TCP packets which matches the real PCAP.
+
+The complete automated test suite passes with 18 tests.
+
+**Decision:** Consider IPv6 TCP and UDP parsing and flow aggregation validated for
+the current project scope. Keep broader IPv6 edge cases such as extension-header
+chains and fragmentation outside the current scope unless later evidence shows
+they are needed.
+
+---
+
 ## [2026-08-30] Decision: Treat TCP flags as independent observed evidence
 
 **What we did:** Updated TCP flag accounting so combined flags such as

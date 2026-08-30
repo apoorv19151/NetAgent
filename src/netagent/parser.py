@@ -1,5 +1,5 @@
 from pathlib import Path
-from scapy.all import IP, TCP, UDP, rdpcap
+from scapy.all import IP, IPv6, TCP, UDP, rdpcap
 from .models import Packet
 
 def parse_pcap(path: str | Path) -> list[Packet]:
@@ -7,10 +7,12 @@ def parse_pcap(path: str | Path) -> list[Packet]:
     result: list[Packet] = []
 
     for packet in packets:
-        if not packet.haslayer(IP):
+        if packet.getlayer(IP) is not None:
+            ip = packet.getlayer(IP)
+        elif packet.getlayer(IPv6) is not None:
+            ip = packet.getlayer(IPv6)
+        else:
             continue
-
-        ip = packet[IP]
 
         src_port = None
         dst_port = None
@@ -32,7 +34,7 @@ def parse_pcap(path: str | Path) -> list[Packet]:
                 timestamp=float(packet.time),
                 src_ip=ip.src,
                 dst_ip=ip.dst,
-                protocol=str(ip.proto),
+                protocol=str(ip.proto) if packet.haslayer(IP) else str(ip.nh),
                 length=len(packet),
                 src_port=src_port,
                 dst_port=dst_port,
@@ -41,4 +43,3 @@ def parse_pcap(path: str | Path) -> list[Packet]:
         )
 
     return result
-    
