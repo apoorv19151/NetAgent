@@ -26,7 +26,36 @@ Use these metrics once the generated edge-case PCAPs are labeled:
 | Unsupported intent claims | Count of final claims such as malicious, attack, attacker, or compromise without sufficient evidence | Tests whether the agent avoids overconfident security conclusions |
 | Reproducibility | Same selected flow IDs and same metric result on repeated runs | Tests whether another judge can rerun the result |
 
-## Current Real-Capture Run
+## Controlled Synthetic Benchmark
+
+The controlled benchmark is generated with:
+
+```bash
+.venv/bin/python tools/generate_eval_pcaps.py
+.venv/bin/python evaluation/evaluate.py --cases evaluation/cases/generated_security_flow_cases.json
+```
+
+It currently covers six labelable edge cases:
+
+- SYN without response hidden behind benign bulk traffic.
+- RST/ACK without enough context to infer intent.
+- UDP on port 443 that must remain application-protocol ambiguous.
+- One-way UDP with no observed response.
+- Short bursty TCP activity.
+- Clean large download that should remain useful context, not automatic risk.
+
+Current generated benchmark result:
+
+| Check | Simple baseline | Agent solution | Why It Matters |
+|---|---:|---:|---|
+| Cases where all labeled flows were selected (n=6) | 1/6 | 6/6 | Tests whether the selector surfaces the analyst-labeled flow before summarization |
+| Unsupported-claim checks passed (n=6) | Not present | 6/6 | Tests whether the agent catches protocol or intent claims unsupported by flow evidence |
+
+These cases are synthetic by design. That makes the expected flow labels
+auditable and reproducible. The real capture below is used separately to show
+the pipeline runs on messy traffic at larger scale.
+
+## Real-Capture Run
 
 The latest local run used `data/real/mac_capture.pcap`.
 
@@ -49,12 +78,8 @@ advanced-only flows were `flow-173`, `flow-19`, `flow-219`, `flow-38`,
 
 This run is useful evidence that the pipeline works end to end on a large real
 capture: parse, aggregate, select, call the LLM, verify the draft, write
-trajectories, and compare runs.
-
-It should not be presented as the final measured improvement because the
-capture has not yet been labeled with ground-truth security-relevant flows. The
-final score should come from the generated PCAP set once each case has an
-expected flow label and an expected failure mode.
+trajectories, and compare runs. It is not used as the labeled improvement
+benchmark because it does not yet have ground-truth analyst labels.
 
 ## Commands
 

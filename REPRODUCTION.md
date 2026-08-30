@@ -135,12 +135,23 @@ run in a format suitable for the submission package.
 
 ## Run Baseline-Vs-Agent Evaluation
 
+Generate the controlled synthetic PCAP benchmark:
+
 ```bash
-.venv/bin/python evaluation/evaluate.py
+.venv/bin/python tools/generate_eval_pcaps.py
 ```
 
-The included cases are a small regression harness for the scoring logic. Treat
-the final generated PCAP-derived cases as the submission benchmark.
+Then evaluate the baseline selector and advanced selector on the generated
+cases:
+
+```bash
+.venv/bin/python evaluation/evaluate.py --cases evaluation/cases/generated_security_flow_cases.json
+```
+
+The generated PCAP files cover controlled edge cases such as SYN without
+response, RST without context, UDP/443 ambiguity, one-way UDP, short bursty TCP,
+and a clean large download. Use the real capture separately as a scale and
+messiness check.
 
 For machine-readable output:
 

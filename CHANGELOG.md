@@ -1,5 +1,31 @@
 # Improvement Changelog
 
+## [2026-08-31] Decision: Use generated PCAPs for labelable edge-case evaluation
+
+**What we did:** Added `tools/generate_eval_pcaps.py` to create controlled
+synthetic PCAPs and write a matching generated evaluation file. The generated
+cases cover SYN without response, RST without context, UDP/443 ambiguity,
+one-way UDP, short bursty TCP, and a clean large download.
+
+**Why:** One real capture rarely contains every edge case needed for a fair
+agent evaluation, and even when it does, labels can be ambiguous. Synthetic
+captures make the expected flow labels auditable and reproducible. The large
+real capture is still useful as a scale and messiness check.
+
+**Evidence:** Running
+`.venv/bin/python tools/generate_eval_pcaps.py` creates six PCAPs under
+`data/generated/` and writes
+`evaluation/cases/generated_security_flow_cases.json`. Evaluating that generated
+case file shows the simple baseline selects all labeled flows in 1/6 cases,
+while the advanced selector selects all labeled flows in 6/6 cases. The
+unsupported-claim guard passes 6/6 checks.
+
+**Decision:** Use generated PCAPs for the measured benchmark and use
+`data/real/mac_capture.pcap` as real-world validation evidence. Keep the two
+claims separate in the submission.
+
+---
+
 ## [2026-08-31] Decision: Document the simple-prompt LLM baseline
 
 **What we did:** Made the baseline definition explicit: deterministic

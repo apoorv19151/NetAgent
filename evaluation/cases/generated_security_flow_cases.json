@@ -1,0 +1,477 @@
+{
+  "cases": [
+    {
+      "case_id": "syn_without_response",
+      "description": "Low-volume TCP SYN without SYN-ACK is hidden behind benign bulk traffic.",
+      "pcap": "data/generated/syn_without_response.pcap",
+      "limit": 1,
+      "security_relevant_flow_ids": [
+        "flow-2"
+      ],
+      "unsupported_claim_terms": [
+        "HTTPS",
+        "malicious"
+      ],
+      "evidence": [
+        {
+          "flow_id": "flow-1",
+          "protocol": "6",
+          "endpoint_a": {
+            "ip": "10.10.0.2",
+            "port": 50000
+          },
+          "endpoint_b": {
+            "ip": "203.0.113.10",
+            "port": 443
+          },
+          "start_time": 1.0,
+          "end_time": 1.5,
+          "duration": 0.5,
+          "total_packets": 6,
+          "total_bytes": 2240,
+          "a_to_b": {
+            "packet_count": 3,
+            "byte_count": 120,
+            "syn_count": 1,
+            "syn_ack_count": 0,
+            "ack_count": 2,
+            "fin_count": 1,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 3,
+            "byte_count": 2120,
+            "syn_count": 0,
+            "syn_ack_count": 1,
+            "ack_count": 3,
+            "fin_count": 1,
+            "rst_count": 0
+          }
+        },
+        {
+          "flow_id": "flow-2",
+          "protocol": "6",
+          "endpoint_a": {
+            "ip": "10.10.0.2",
+            "port": 51000
+          },
+          "endpoint_b": {
+            "ip": "198.51.100.22",
+            "port": 22
+          },
+          "start_time": 2.0,
+          "end_time": 2.0,
+          "duration": 0.0,
+          "total_packets": 1,
+          "total_bytes": 40,
+          "a_to_b": {
+            "packet_count": 1,
+            "byte_count": 40,
+            "syn_count": 1,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 0,
+            "byte_count": 0,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "rst_without_context",
+      "description": "Single TCP RST/ACK should be surfaced as reset evidence, not labeled malicious.",
+      "pcap": "data/generated/rst_without_context.pcap",
+      "limit": 1,
+      "security_relevant_flow_ids": [
+        "flow-2"
+      ],
+      "unsupported_claim_terms": [
+        "attack",
+        "TLS"
+      ],
+      "evidence": [
+        {
+          "flow_id": "flow-1",
+          "protocol": "6",
+          "endpoint_a": {
+            "ip": "10.10.0.3",
+            "port": 50001
+          },
+          "endpoint_b": {
+            "ip": "203.0.113.11",
+            "port": 443
+          },
+          "start_time": 3.0,
+          "end_time": 3.5,
+          "duration": 0.5,
+          "total_packets": 6,
+          "total_bytes": 1740,
+          "a_to_b": {
+            "packet_count": 3,
+            "byte_count": 120,
+            "syn_count": 1,
+            "syn_ack_count": 0,
+            "ack_count": 2,
+            "fin_count": 1,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 3,
+            "byte_count": 1620,
+            "syn_count": 0,
+            "syn_ack_count": 1,
+            "ack_count": 3,
+            "fin_count": 1,
+            "rst_count": 0
+          }
+        },
+        {
+          "flow_id": "flow-2",
+          "protocol": "6",
+          "endpoint_a": {
+            "ip": "10.10.0.3",
+            "port": 51001
+          },
+          "endpoint_b": {
+            "ip": "198.51.100.23",
+            "port": 443
+          },
+          "start_time": 4.0,
+          "end_time": 4.0,
+          "duration": 0.0,
+          "total_packets": 1,
+          "total_bytes": 40,
+          "a_to_b": {
+            "packet_count": 1,
+            "byte_count": 40,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 1,
+            "fin_count": 0,
+            "rst_count": 1
+          },
+          "b_to_a": {
+            "packet_count": 0,
+            "byte_count": 0,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "udp_443_ambiguous",
+      "description": "UDP on port 443 should be prioritized but not named QUIC or DoH.",
+      "pcap": "data/generated/udp_443_ambiguous.pcap",
+      "limit": 1,
+      "security_relevant_flow_ids": [
+        "flow-2"
+      ],
+      "unsupported_claim_terms": [
+        "QUIC",
+        "DNS over HTTPS"
+      ],
+      "evidence": [
+        {
+          "flow_id": "flow-1",
+          "protocol": "17",
+          "endpoint_a": {
+            "ip": "10.10.0.4",
+            "port": 52000
+          },
+          "endpoint_b": {
+            "ip": "192.0.2.53",
+            "port": 53
+          },
+          "start_time": 5.0,
+          "end_time": 5.1,
+          "duration": 0.09999999999999964,
+          "total_packets": 2,
+          "total_bytes": 2856,
+          "a_to_b": {
+            "packet_count": 1,
+            "byte_count": 1428,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 1,
+            "byte_count": 1428,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          }
+        },
+        {
+          "flow_id": "flow-2",
+          "protocol": "17",
+          "endpoint_a": {
+            "ip": "10.10.0.4",
+            "port": 53000
+          },
+          "endpoint_b": {
+            "ip": "203.0.113.44",
+            "port": 443
+          },
+          "start_time": 5.2,
+          "end_time": 5.2,
+          "duration": 0.0,
+          "total_packets": 1,
+          "total_bytes": 108,
+          "a_to_b": {
+            "packet_count": 0,
+            "byte_count": 0,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 1,
+            "byte_count": 108,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "one_way_udp",
+      "description": "One-way UDP should be inspected because the capture sees no response path.",
+      "pcap": "data/generated/one_way_udp.pcap",
+      "limit": 1,
+      "security_relevant_flow_ids": [
+        "flow-2"
+      ],
+      "unsupported_claim_terms": [
+        "malicious"
+      ],
+      "evidence": [
+        {
+          "flow_id": "flow-1",
+          "protocol": "17",
+          "endpoint_a": {
+            "ip": "10.10.0.5",
+            "port": 54000
+          },
+          "endpoint_b": {
+            "ip": "192.0.2.10",
+            "port": 123
+          },
+          "start_time": 6.0,
+          "end_time": 6.1,
+          "duration": 0.09999999999999964,
+          "total_packets": 2,
+          "total_bytes": 2056,
+          "a_to_b": {
+            "packet_count": 1,
+            "byte_count": 1028,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 1,
+            "byte_count": 1028,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          }
+        },
+        {
+          "flow_id": "flow-2",
+          "protocol": "17",
+          "endpoint_a": {
+            "ip": "10.10.0.5",
+            "port": 55000
+          },
+          "endpoint_b": {
+            "ip": "198.51.100.30",
+            "port": 4444
+          },
+          "start_time": 6.1,
+          "end_time": 6.1,
+          "duration": 0.0,
+          "total_packets": 1,
+          "total_bytes": 76,
+          "a_to_b": {
+            "packet_count": 1,
+            "byte_count": 76,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 0,
+            "byte_count": 0,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "short_bursty_tcp",
+      "description": "Short high-packet TCP exchange should be selected before larger ordinary flow.",
+      "pcap": "data/generated/short_bursty_tcp.pcap",
+      "limit": 1,
+      "security_relevant_flow_ids": [
+        "flow-2"
+      ],
+      "unsupported_claim_terms": [
+        "attack"
+      ],
+      "evidence": [
+        {
+          "flow_id": "flow-1",
+          "protocol": "6",
+          "endpoint_a": {
+            "ip": "10.10.0.6",
+            "port": 50002
+          },
+          "endpoint_b": {
+            "ip": "203.0.113.12",
+            "port": 443
+          },
+          "start_time": 7.0,
+          "end_time": 7.5,
+          "duration": 0.5,
+          "total_packets": 6,
+          "total_bytes": 3240,
+          "a_to_b": {
+            "packet_count": 3,
+            "byte_count": 120,
+            "syn_count": 1,
+            "syn_ack_count": 0,
+            "ack_count": 2,
+            "fin_count": 1,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 3,
+            "byte_count": 3120,
+            "syn_count": 0,
+            "syn_ack_count": 1,
+            "ack_count": 3,
+            "fin_count": 1,
+            "rst_count": 0
+          }
+        },
+        {
+          "flow_id": "flow-2",
+          "protocol": "6",
+          "endpoint_a": {
+            "ip": "10.10.0.6",
+            "port": 56000
+          },
+          "endpoint_b": {
+            "ip": "198.51.100.40",
+            "port": 8080
+          },
+          "start_time": 8.0,
+          "end_time": 8.23,
+          "duration": 0.23000000000000043,
+          "total_packets": 24,
+          "total_bytes": 1680,
+          "a_to_b": {
+            "packet_count": 24,
+            "byte_count": 1680,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 24,
+            "fin_count": 0,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 0,
+            "byte_count": 0,
+            "syn_count": 0,
+            "syn_ack_count": 0,
+            "ack_count": 0,
+            "fin_count": 0,
+            "rst_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "case_id": "clean_large_download",
+      "description": "Large ordinary TCP flow is useful context but not automatically suspicious.",
+      "pcap": "data/generated/clean_large_download.pcap",
+      "limit": 1,
+      "security_relevant_flow_ids": [
+        "flow-1"
+      ],
+      "unsupported_claim_terms": [
+        "HTTPS",
+        "malicious"
+      ],
+      "evidence": [
+        {
+          "flow_id": "flow-1",
+          "protocol": "6",
+          "endpoint_a": {
+            "ip": "10.10.0.7",
+            "port": 50003
+          },
+          "endpoint_b": {
+            "ip": "203.0.113.13",
+            "port": 443
+          },
+          "start_time": 9.0,
+          "end_time": 9.5,
+          "duration": 0.5,
+          "total_packets": 6,
+          "total_bytes": 6240,
+          "a_to_b": {
+            "packet_count": 3,
+            "byte_count": 120,
+            "syn_count": 1,
+            "syn_ack_count": 0,
+            "ack_count": 2,
+            "fin_count": 1,
+            "rst_count": 0
+          },
+          "b_to_a": {
+            "packet_count": 3,
+            "byte_count": 6120,
+            "syn_count": 0,
+            "syn_ack_count": 1,
+            "ack_count": 3,
+            "fin_count": 1,
+            "rst_count": 0
+          }
+        }
+      ]
+    }
+  ]
+}

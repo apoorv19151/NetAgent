@@ -60,6 +60,10 @@ The final measured comparison should use the generated edge-case PCAPs and
 labeled expected flows. Until that set is complete, the evaluation harness is
 kept as a regression tool rather than presented as the project result.
 
+The recommended benchmark strategy is controlled synthetic PCAPs plus one real
+capture. Synthetic PCAPs make edge cases reproducible and labelable; the real
+capture shows the workflow still runs on messy traffic at realistic scale.
+
 ## Repository Map
 
 - `src/netagent/parser.py`: PCAP to packet observations.
@@ -76,6 +80,8 @@ kept as a regression tool rather than presented as the project result.
 - `EVALUATION.md`: current comparison method, metrics, and real-capture run
   notes.
 - `evaluation/cases/security_flow_cases.json`: starter labeled evaluation set.
+- `tools/generate_eval_pcaps.py`: reproducible synthetic PCAP generator for
+  controlled edge-case evaluation.
 - `evaluation/validation/README.md`: real PCAP validation against `tshark`.
 - `CHANGELOG.md`: improvement changelog with evidence and decisions.
 - `REPRODUCTION.md`: clean-environment setup and exact commands.
