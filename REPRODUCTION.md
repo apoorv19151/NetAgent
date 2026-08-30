@@ -60,7 +60,9 @@ capture.
 
 ## Run The Baseline
 
-The baseline sends the 10 highest-byte flows to the LLM.
+The simple-prompt baseline sends the 10 highest-byte flows to the LLM once. It
+does not use adaptive selection, a verification pass, or a human escalation
+checkpoint.
 
 ```bash
 export GROQ_API_KEY="..."
@@ -127,6 +129,9 @@ For machine-readable output:
 ```bash
 .venv/bin/python evaluation/compare_runs.py --json
 ```
+
+`EVALUATION.md` summarizes the comparison method and the latest real-capture
+run in a format suitable for the submission package.
 
 ## Run Baseline-Vs-Agent Evaluation
 

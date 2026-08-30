@@ -4,7 +4,13 @@ import sys
 import time
 from pathlib import Path
 
-from agent.analyzer import analyze_evidence, select_baseline_flows
+from agent.analyzer import (
+    MODEL_RATIONALE,
+    SYSTEM_PROMPT,
+    USER_PROMPT_TEMPLATE,
+    analyze_evidence,
+    select_baseline_flows,
+)
 from agent.trajectory import write_trajectory
 from netagent.evidence import flows_to_evidence
 from netagent.flows import aggregate_flows
@@ -95,6 +101,9 @@ def main() -> None:
                 "GROQ_MODEL",
                 "openai/gpt-oss-120b",
             ),
+            "model_rationale": MODEL_RATIONALE,
+            "system_prompt": SYSTEM_PROMPT,
+            "user_prompt_template": USER_PROMPT_TEMPLATE,
             "flows_analyzed": len(selected),
             "evidence": selected,
         }

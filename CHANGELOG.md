@@ -1,5 +1,47 @@
 # Improvement Changelog
 
+## [2026-08-31] Decision: Document the simple-prompt LLM baseline
+
+**What we did:** Made the baseline definition explicit: deterministic
+preprocessing converts the PCAP into flow evidence, the 10 highest-byte flows
+are selected, and a single LLM prompt analyzes that evidence. The baseline does
+not use adaptive selection, a verifier, or a human escalation checkpoint.
+
+**Why:** The baseline needs to be fair, reproducible, and visibly weaker than
+the advanced agent for specific reasons. It should represent a reasonable first
+attempt: summarize the largest flows with a careful prompt.
+
+**Evidence:** New trajectories now record the model name, model rationale,
+system prompt, user prompt template, selected flow evidence, and LLM output.
+Tests cover prompt construction and model-rationale documentation.
+
+**Decision:** Keep the baseline as one prompt over selected structured
+evidence. Do not add agentic guardrails to the baseline, because those are the
+advanced agent's contribution.
+
+---
+
+## [2026-08-31] Decision: Use `openai/gpt-oss-120b` as the default analysis model
+
+**What we did:** Kept `openai/gpt-oss-120b` as the default Groq-hosted model
+for both baseline and advanced runs, while allowing overrides through
+`GROQ_MODEL`.
+
+**Why:** The project needs a model that can follow structured evidence, return
+JSON, and run consistently through the same API for both systems. Using one
+default model keeps the comparison focused on workflow changes rather than
+model choice.
+
+**Evidence:** Baseline and advanced trajectory records now include
+`model_rationale`, `system_prompt`, and `user_prompt_template` so judges can see
+exactly how the LLM was instructed.
+
+**Decision:** Keep the model constant across baseline and advanced runs. Treat
+selection and verification, not model swapping, as the measured agentic
+improvement.
+
+---
+
 ## [2026-08-31] Decision: Introduce risk-weighted agent flow selection
 
 **What we did:** Added an advanced agent selector that ranks flows by

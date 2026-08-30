@@ -32,8 +32,9 @@ NetAgent parses PCAP files into immutable packet observations, aggregates them
 into bidirectional flows, converts those flows into structured evidence, and
 then compares two approaches:
 
-- The simple baseline sends a deterministic top-by-bytes subset of flows to an
-  LLM.
+- The simple-prompt baseline sends a deterministic top-by-bytes subset of flows
+  to the LLM once, with no adaptive selection, verification pass, or human
+  escalation checkpoint.
 - The agent solution uses risk-weighted flow selection, asks the LLM to analyze
   only the selected evidence, verifies the resulting claims against the
   available fields, and adds a human checkpoint before any output can be
@@ -70,6 +71,10 @@ kept as a regression tool rather than presented as the project result.
 - `agent/advanced.py`: risk-weighted agent selection, claim verification, and
   human checkpoint.
 - `evaluation/evaluate.py`: PCAP summary mode and baseline-vs-agent evaluation.
+- `evaluation/compare_runs.py`: compares saved baseline and advanced
+  trajectories.
+- `EVALUATION.md`: current comparison method, metrics, and real-capture run
+  notes.
 - `evaluation/cases/security_flow_cases.json`: starter labeled evaluation set.
 - `evaluation/validation/README.md`: real PCAP validation against `tshark`.
 - `CHANGELOG.md`: improvement changelog with evidence and decisions.

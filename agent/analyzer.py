@@ -25,6 +25,35 @@ Use language such as "anomalous", "potentially suspicious", or
 supplied evidence.
 """.strip()
 
+USER_PROMPT_TEMPLATE = """
+Analyze these network flow evidence objects:
+
+{evidence_json}
+""".strip()
+
+MODEL_RATIONALE = (
+    "openai/gpt-oss-120b is used as the default because it supports JSON "
+    "output for structured analysis while keeping the workflow reproducible "
+    "through a pinned model name. Set GROQ_MODEL to compare another model."
+)
+
+def build_user_prompt(evidence: list[dict]) -> str:
+    return USER_PROMPT_TEMPLATE.format(
+        evidence_json=json.dumps(evidence, indent=2),
+    )
+
+def build_messages(evidence: list[dict]) -> list[dict[str, str]]:
+    return [
+        {
+            "role": "system",
+            "content": SYSTEM_PROMPT,
+        },
+        {
+            "role": "user",
+            "content": build_user_prompt(evidence),
+        },
+    ]
+
 def analyze_evidence(evidence: list[dict]) -> dict:
     api_key = os.getenv("GROQ_API_KEY")
     if not api_key:
@@ -36,19 +65,7 @@ def analyze_evidence(evidence: list[dict]) -> dict:
 
     response = client.chat.completions.create(
         model=model,
-        messages=[
-            {
-                "role": "system",
-                "content": SYSTEM_PROMPT,
-            },
-            {
-                "role": "user",
-                "content": (
-                    "Analyze these network flow evidence objects:\n\n"
-                    f"{json.dumps(evidence, indent=2)}"
-                ),
-            },
-        ],
+        messages=build_messages(evidence),
         response_format={"type": "json_object"},
     )
 

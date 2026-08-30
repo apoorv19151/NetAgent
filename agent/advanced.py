@@ -8,7 +8,12 @@ import time
 from pathlib import Path
 from typing import Any
 
-from agent.analyzer import analyze_evidence
+from agent.analyzer import (
+    MODEL_RATIONALE,
+    SYSTEM_PROMPT,
+    USER_PROMPT_TEMPLATE,
+    analyze_evidence,
+)
 from agent.trajectory import write_trajectory
 from netagent.evidence import flows_to_evidence
 from netagent.flows import aggregate_flows
@@ -259,6 +264,9 @@ def main() -> None:
             {
                 "step": "llm_input",
                 "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+                "model_rationale": MODEL_RATIONALE,
+                "system_prompt": SYSTEM_PROMPT,
+                "user_prompt_template": USER_PROMPT_TEMPLATE,
                 "flows_analyzed": len(selected),
                 "evidence": selected,
             },
