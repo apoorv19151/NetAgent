@@ -9,7 +9,7 @@ benchmark claims.
 | System | Selection | LLM Call | Guardrails |
 |---|---|---|---|
 | Simple baseline | Top 10 flows by total bytes, deterministic tie-break by `flow_id` | One prompt over selected structured evidence | None beyond the shared prompt instructions |
-| Advanced agent | Top 12 flows by transparent triage score | One prompt over selected structured evidence | Deterministic unsupported-claim verifier and human escalation checkpoint |
+| Advanced agent | Top 10 flows by transparent triage score | One prompt over selected structured evidence | Deterministic known-term guardrail and human escalation checkpoint |
 
 Both systems receive structured flow evidence derived from the same parser and
 flow aggregator. Neither system receives packet payloads or decoded application
@@ -22,8 +22,7 @@ Use these metrics once the generated edge-case PCAPs are labeled:
 | Metric | Definition | Why It Matters |
 |---|---|---|
 | Security-relevant flow recall | Percentage of analyst-labeled important flows selected for LLM review | Tests whether the agent looks at the right evidence before summarizing |
-| Unsupported protocol claims | Count of final claims such as HTTPS, DNS, QUIC, or TLS without decoded evidence | Tests the core promise: no application-protocol hallucination from ports alone |
-| Unsupported intent claims | Count of final claims such as malicious, attack, attacker, or compromise without sufficient evidence | Tests whether the agent avoids overconfident security conclusions |
+| Known-term verifier checks | Deliberately inject unsupported protocol or intent terms and confirm the deterministic guardrail rejects them | Regression-tests the defined guardrail rules; it is not an LLM-output-quality metric |
 | Reproducibility | Same selected flow IDs and same metric result on repeated runs | Tests whether another judge can rerun the result |
 
 ## Controlled Synthetic Benchmark
@@ -53,13 +52,13 @@ Current generated benchmark result:
 | Check | Simple baseline | Agent solution | Why It Matters |
 |---|---:|---:|---|
 | Cases where all labeled flows were selected (n=10) | 1/10 | 10/10 | Tests whether the selector surfaces the analyst-labeled flow before summarization |
-| Unsupported-claim checks passed (n=10) | Not present | 10/10 | Tests whether the agent catches protocol or intent claims unsupported by flow evidence |
+| Known-term verifier checks passed (n=10) | Not present | 10/10 | Each check injects unsupported terms into a test analysis and confirms the deterministic guardrail rejects them |
 
 These cases are synthetic by design. That makes the expected flow labels
 auditable and reproducible. The real capture below is used separately to show
 the pipeline runs on messy traffic at larger scale.
 
-## Real-Capture Run
+## Real-Capture Smoke Test
 
 The latest local run used `data/real/mac_capture.pcap`.
 
@@ -68,22 +67,22 @@ The latest local run used `data/real/mac_capture.pcap`.
 | Packets parsed | 259,552 | 259,552 |
 | Flows found | 224 | 224 |
 | Selection strategy | `top_total_bytes` | `risk_weighted_flags_udp443_one_way` |
-| Flows analyzed | 10 | 12 |
+| Flows analyzed | 10 | 12 (historical run) |
 | Runtime | 38.279s | 35.840s |
 | Draft guardrail | Not present | Triggered on 2 unsupported claims |
 | Human checkpoint | Not present | Present |
 
-The advanced agent selected a different set of flows from the byte-volume
-baseline. The shared selected flows were `flow-174` and `flow-210`. The
-advanced-only flows were `flow-173`, `flow-19`, `flow-219`, `flow-38`,
-`flow-4`, `flow-43`, `flow-60`, `flow-64`, `flow-66`, and `flow-90`.
+The saved advanced trajectory predates the final common 10-flow selection cap,
+so this table is an end-to-end smoke test rather than a fair performance
+comparison. New baseline and advanced runs use the same 10-flow evidence budget
+and can be compared with `evaluation/compare_runs.py`.
 
 ## Interpretation
 
 This run is useful evidence that the pipeline works end to end on a large real
-capture: parse, aggregate, select, call the LLM, verify the draft, write
-trajectories, and compare runs. It is not used as the labeled improvement
-benchmark because it does not yet have ground-truth analyst labels.
+capture: parse, aggregate, select, call the LLM, apply the defined guardrail,
+write trajectories, and compare runs. It is not used as the labeled improvement
+benchmark because it does not have ground-truth analyst labels.
 
 ## Commands
 

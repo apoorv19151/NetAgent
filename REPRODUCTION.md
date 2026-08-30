@@ -83,8 +83,9 @@ The trajectory is written under `trajectories/baseline_run_*.jsonl`.
 
 ## Run The Agent Solution
 
-The agent solution uses risk-weighted selection, LLM analysis, verification,
-and a human checkpoint.
+The agent solution uses risk-weighted selection over the same maximum of 10
+flows as the baseline, LLM analysis, a deterministic known-term guardrail, and
+a human checkpoint.
 
 ```bash
 export GROQ_API_KEY="..."
@@ -102,9 +103,11 @@ Expected output is JSON with:
 
 The trajectory is written under `trajectories/advanced_run_*.jsonl`.
 
-Approximate cost depends on the configured Groq model and the number of
-selected flows. The default model is `openai/gpt-oss-120b`; set `GROQ_MODEL` to
-override it.
+Each baseline or agent run makes one LLM request over at most 10 selected flows.
+The default model is `openai/gpt-oss-120b`; set `GROQ_MODEL` to override it.
+Provider pricing changes over time, so NetAgent does not state a fixed cost;
+its trajectories record the model, prompt, evidence, and runtime needed to
+reproduce a run.
 
 ## Compare Baseline And Agent Runs
 
@@ -142,7 +145,9 @@ Generate the controlled synthetic PCAP benchmark:
 ```
 
 Then evaluate the baseline selector and advanced selector on the generated
-cases:
+cases. The output also includes deterministic known-term verifier regression
+checks; those checks deliberately inject forbidden terms and do not call an
+LLM:
 
 ```bash
 .venv/bin/python evaluation/evaluate.py --cases evaluation/cases/generated_security_flow_cases.json
@@ -166,6 +171,11 @@ For machine-readable output:
 Place generated captures under `data/generated/` or another `data/` subfolder.
 PCAP files are ignored by default so private or bulky captures are not
 accidentally committed.
+
+The source archive intentionally excludes PCAP files and trajectory logs.
+Generate the synthetic PCAPs with the command above, and submit the separately
+created trajectory archive alongside the source archive when attachments are
+allowed.
 
 For each useful capture, add a case to
 `evaluation/cases/security_flow_cases.json` with:

@@ -86,7 +86,7 @@ def flow_priority(flow: dict[str, Any]) -> tuple[int, int, str]:
 
 def select_advanced_flows(
     evidence: list[dict[str, Any]],
-    limit: int = 12,
+    limit: int = 10,
 ) -> list[dict[str, Any]]:
     return sorted(evidence, key=flow_priority)[:limit]
 
@@ -258,7 +258,8 @@ def main() -> None:
             {
                 "step": "selection",
                 "strategy": "risk_weighted_flags_udp443_one_way",
-                "limit": 12,
+                # Match the baseline evidence budget for a fair comparison.
+                "limit": 10,
                 "selected_flow_ids": selected_flow_ids,
             },
             {

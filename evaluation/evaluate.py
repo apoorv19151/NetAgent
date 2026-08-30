@@ -148,8 +148,7 @@ def print_evaluation(result: dict[str, Any]) -> None:
     print()
     print(
         "These are controlled, labeled synthetic PCAP cases for testing "
-        "whether the agent selects security-relevant flow evidence and "
-        "catches unsupported claims."
+        "whether the agent selects security-relevant flow evidence."
     )
     print()
     print("| Check | Simple baseline | Agent solution | Why it matters |")
@@ -165,13 +164,13 @@ def print_evaluation(result: dict[str, Any]) -> None:
         "important. |"
     )
     print(
-        "| Unsupported-claim checks passed "
+        "| Known-term verifier checks passed "
         f"(n={summary['case_count']}) | "
         "Not present | "
         f"{summary['unsupported_claim_guard_passes']}/"
         f"{summary['case_count']} | "
-        "Shows whether the agent catches protocol or intent claims not "
-        "supported by flow evidence. |"
+        "Uses deliberately injected unsupported terms; it is not an LLM "
+        "output-quality metric. |"
     )
     print()
     print("Per-case detail:")
@@ -181,7 +180,8 @@ def print_evaluation(result: dict[str, Any]) -> None:
             f"- {row['case_id']}: baseline "
             f"{row['baseline_recall']:.0%} recall, agent "
             f"{row['advanced_recall']:.0%} recall, guard "
-            f"{'pass' if row['unsupported_claim_guard_passed'] else 'fail'}"
+            f"{'pass' if row['unsupported_claim_guard_passed'] else 'fail'} "
+            "known-term verifier check"
         )
 
 def main() -> None:

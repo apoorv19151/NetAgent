@@ -5,7 +5,8 @@
 **What we did:** Added `tools/generate_eval_pcaps.py` to create controlled
 synthetic PCAPs and write a matching generated evaluation file. The generated
 cases cover SYN without response, RST without context, UDP/443 ambiguity,
-one-way UDP, short bursty TCP, and a clean large download.
+one-way UDP, short bursty TCP, a clean large download, repeated SYN probes,
+FIN/RST teardown, and IPv4/IPv6 variants.
 
 **Why:** One real capture rarely contains every edge case needed for a fair
 agent evaluation, and even when it does, labels can be ambiguous. Synthetic
@@ -13,12 +14,14 @@ captures make the expected flow labels auditable and reproducible. The large
 real capture is still useful as a scale and messiness check.
 
 **Evidence:** Running
-`.venv/bin/python tools/generate_eval_pcaps.py` creates six PCAPs under
+`.venv/bin/python tools/generate_eval_pcaps.py` creates ten PCAPs under
 `data/generated/` and writes
 `evaluation/cases/generated_security_flow_cases.json`. Evaluating that generated
-case file shows the simple baseline selects all labeled flows in 1/6 cases,
-while the advanced selector selects all labeled flows in 6/6 cases. The
-unsupported-claim guard passes 6/6 checks.
+case file shows the simple baseline selects all labeled flows in 1/10 cases,
+while the advanced selector selects all labeled flows in 10/10 cases. The
+known-term verifier rejects deliberately injected unsupported terms in 10/10
+regression checks. That check validates the deterministic rule, not LLM-output
+quality.
 
 **Decision:** Use generated PCAPs for the measured benchmark and use
 `data/real/mac_capture.pcap` as real-world validation evidence. Keep the two
@@ -82,9 +85,9 @@ traffic.
 
 **Evidence:** Added unit tests for the selector to confirm that low-volume
 SYN-without-response evidence is prioritized over a larger established session.
-The automated test suite passes with 29 tests. Final performance claims should
-come from the generated PCAP-derived benchmark, not from the small regression
-fixtures.
+The selector change was initially covered by 29 tests; the final suite now
+passes with 33 tests. Final performance claims come from the generated
+PCAP-derived benchmark, not from the small regression fixtures.
 
 **Decision:** Keep top-by-bytes as the simple baseline and use risk-weighted
 selection for the agent solution. The selection heuristic is intentionally

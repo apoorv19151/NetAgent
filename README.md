@@ -36,9 +36,10 @@ then compares two approaches:
   to the LLM once, with no adaptive selection, verification pass, or human
   escalation checkpoint.
 - The agent solution uses risk-weighted flow selection, asks the LLM to analyze
-  only the selected evidence, verifies the resulting claims against the
-  available fields, and adds a human checkpoint before any output can be
-  escalated from suspicious to malicious.
+  the same maximum of 10 flows as the baseline, applies a deterministic
+  guardrail for a defined list of unsupported protocol and intent terms, and
+  adds a human checkpoint before any output can be escalated from suspicious
+  to malicious.
 
 The design is intentionally narrow. NetAgent does not decode payloads or infer
 application protocols. It treats packet counts, byte counts, endpoints, timing,
@@ -52,13 +53,15 @@ large ordinary sessions dominate byte volume. The agent addresses that by
 prioritizing flows with signals such as SYN without SYN-ACK, resets, one-way
 traffic, short high-packet flows, and UDP on port 443.
 
-The second improvement is verification. If the LLM output claims HTTPS, DNS,
-QUIC, malicious intent, attack, or compromise from evidence that only contains
-flow statistics, NetAgent flags the claim and sanitizes the final output.
+The second improvement is a deliberately narrow verification guardrail. If the
+LLM output uses a known unsupported term such as HTTPS, DNS, QUIC, malicious,
+attack, or compromise from evidence that only contains flow statistics,
+NetAgent flags the term and sanitizes the final output. It does not claim to
+validate arbitrary numeric or flow-specific statements.
 
-The final measured comparison should use the generated edge-case PCAPs and
-labeled expected flows. Until that set is complete, the evaluation harness is
-kept as a regression tool rather than presented as the project result.
+The measured selector comparison uses generated edge-case PCAPs and labeled
+expected flows. The known-term verifier checks are reported separately from
+LLM-output quality, so the evaluation does not overstate what it measures.
 
 The recommended benchmark strategy is controlled synthetic PCAPs plus one real
 capture. Synthetic PCAPs make edge cases reproducible and labelable; the real
