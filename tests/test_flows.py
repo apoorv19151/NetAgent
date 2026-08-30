@@ -306,3 +306,41 @@ def test_reversing_packet_order_preserves_flow_identity_and_direction():
     assert flow.a_to_b.byte_count == reversed_flow.a_to_b.byte_count
     assert flow.b_to_a.packet_count == reversed_flow.b_to_a.packet_count
     assert flow.b_to_a.byte_count == reversed_flow.b_to_a.byte_count
+
+def test_tcp_fin_ack_counts_both_flags():
+    packets = [
+        Packet(
+            timestamp=1.0,
+            src_ip="10.0.0.1",
+            dst_ip="10.0.0.2",
+            protocol="6",
+            length=60,
+            src_port=12345,
+            dst_port=443,
+            tcp_flags="FA",
+        ),
+    ]
+
+    flow = aggregate_flows(packets)[0]
+
+    assert flow.a_to_b.fin_count == 1
+    assert flow.a_to_b.ack_count == 1
+
+def test_tcp_rst_ack_counts_both_flags():
+    packets = [
+        Packet(
+            timestamp=1.0,
+            src_ip="10.0.0.2",
+            dst_ip="10.0.0.1",
+            protocol="6",
+            length=60,
+            src_port=443,
+            dst_port=12345,
+            tcp_flags="RA",
+        ),
+    ]
+
+    flow = aggregate_flows(packets)[0]
+
+    assert flow.b_to_a.rst_count == 1
+    assert flow.b_to_a.ack_count == 1

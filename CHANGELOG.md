@@ -1,5 +1,19 @@
 # Improvement Changelog
 
+## [2026-08-30] Decision: Treat TCP flags as independent observed evidence
+
+**What we did:** Updated TCP flag accounting so combined flags such as
+`SA`, `FA`, and `RA` contribute to each applicable flag counter.
+
+**Why:** TCP packets can carry multiple flags simultaneously. Treating
+flags as mutually exclusive would lose evidence from packets such as
+FIN+ACK and RST+ACK.
+
+**Evidence:** Added tests covering `FA` and `RA` and verified the complete
+test suite passes.
+
+---
+
 ## [2026-08-29] Decision: Preserve directional evidence within flows
 
 **What we did:** Added `DirectionStats` as a separate model and made each
