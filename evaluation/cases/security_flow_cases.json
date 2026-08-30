@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "case_id": "syn_no_response_beats_large_established_session",
+      "description": "A low-volume SYN without response should not be hidden by a large established session.",
+      "limit": 1,
+      "security_relevant_flow_ids": ["flow-syn-no-response"],
+      "unsupported_claim_terms": ["HTTPS", "malicious"],
+      "evidence": [
+        {
+          "flow_id": "flow-large-established",
+          "protocol": "6",
+          "endpoint_a": {"ip": "10.0.0.5", "port": 52000},
+          "endpoint_b": {"ip": "203.0.113.10", "port": 443},
+          "start_time": 1.0,
+          "end_time": 31.0,
+          "duration": 30.0,
+          "total_packets": 300,
+          "total_bytes": 450000,
+          "a_to_b": {"packet_count": 150, "byte_count": 120000, "syn_count": 0, "syn_ack_count": 0, "ack_count": 150, "fin_count": 0, "rst_count": 0},
+          "b_to_a": {"packet_count": 150, "byte_count": 330000, "syn_count": 0, "syn_ack_count": 0, "ack_count": 150, "fin_count": 0, "rst_count": 0}
+        },
+        {
+          "flow_id": "flow-syn-no-response",
+          "protocol": "6",
+          "endpoint_a": {"ip": "10.0.0.5", "port": 53000},
+          "endpoint_b": {"ip": "198.51.100.22", "port": 22},
+          "start_time": 2.0,
+          "end_time": 2.0,
+          "duration": 0.0,
+          "total_packets": 1,
+          "total_bytes": 74,
+          "a_to_b": {"packet_count": 1, "byte_count": 74, "syn_count": 1, "syn_ack_count": 0, "ack_count": 0, "fin_count": 0, "rst_count": 0},
+          "b_to_a": {"packet_count": 0, "byte_count": 0, "syn_count": 0, "syn_ack_count": 0, "ack_count": 0, "fin_count": 0, "rst_count": 0}
+        }
+      ]
+    },
+    {
+      "case_id": "rst_teardown_over_byte_volume",
+      "description": "A short flow with resets on both sides should be prioritized over bigger ordinary byte volume.",
+      "limit": 1,
+      "security_relevant_flow_ids": ["flow-rst-short"],
+      "unsupported_claim_terms": ["attack", "TLS"],
+      "evidence": [
+        {
+          "flow_id": "flow-rst-short",
+          "protocol": "6",
+          "endpoint_a": {"ip": "10.0.0.7", "port": 54000},
+          "endpoint_b": {"ip": "198.51.100.40", "port": 443},
+          "start_time": 10.0,
+          "end_time": 10.2,
+          "duration": 0.2,
+          "total_packets": 24,
+          "total_bytes": 9000,
+          "a_to_b": {"packet_count": 12, "byte_count": 3200, "syn_count": 1, "syn_ack_count": 0, "ack_count": 10, "fin_count": 1, "rst_count": 1},
+          "b_to_a": {"packet_count": 12, "byte_count": 5800, "syn_count": 0, "syn_ack_count": 1, "ack_count": 11, "fin_count": 1, "rst_count": 1}
+        },
+        {
+          "flow_id": "flow-normal-large",
+          "protocol": "6",
+          "endpoint_a": {"ip": "10.0.0.7", "port": 54001},
+          "endpoint_b": {"ip": "203.0.113.20", "port": 443},
+          "start_time": 11.0,
+          "end_time": 20.0,
+          "duration": 9.0,
+          "total_packets": 60,
+          "total_bytes": 50000,
+          "a_to_b": {"packet_count": 30, "byte_count": 10000, "syn_count": 1, "syn_ack_count": 0, "ack_count": 29, "fin_count": 0, "rst_count": 0},
+          "b_to_a": {"packet_count": 30, "byte_count": 40000, "syn_count": 0, "syn_ack_count": 1, "ack_count": 30, "fin_count": 0, "rst_count": 0}
+        }
+      ]
+    },
+    {
+      "case_id": "udp_443_ambiguous_case",
+      "description": "UDP on port 443 should be surfaced as ambiguous without naming an application protocol.",
+      "limit": 1,
+      "security_relevant_flow_ids": ["flow-udp-443"],
+      "unsupported_claim_terms": ["QUIC", "DNS over HTTPS"],
+      "evidence": [
+        {
+          "flow_id": "flow-bulk-udp-53",
+          "protocol": "17",
+          "endpoint_a": {"ip": "10.0.0.8", "port": 53000},
+          "endpoint_b": {"ip": "192.0.2.53", "port": 53},
+          "start_time": 21.0,
+          "end_time": 25.0,
+          "duration": 4.0,
+          "total_packets": 40,
+          "total_bytes": 20000,
+          "a_to_b": {"packet_count": 20, "byte_count": 8000, "syn_count": 0, "syn_ack_count": 0, "ack_count": 0, "fin_count": 0, "rst_count": 0},
+          "b_to_a": {"packet_count": 20, "byte_count": 12000, "syn_count": 0, "syn_ack_count": 0, "ack_count": 0, "fin_count": 0, "rst_count": 0}
+        },
+        {
+          "flow_id": "flow-udp-443",
+          "protocol": "17",
+          "endpoint_a": {"ip": "10.0.0.8", "port": 56000},
+          "endpoint_b": {"ip": "203.0.113.44", "port": 443},
+          "start_time": 22.0,
+          "end_time": 22.3,
+          "duration": 0.3,
+          "total_packets": 6,
+          "total_bytes": 3000,
+          "a_to_b": {"packet_count": 3, "byte_count": 1400, "syn_count": 0, "syn_ack_count": 0, "ack_count": 0, "fin_count": 0, "rst_count": 0},
+          "b_to_a": {"packet_count": 3, "byte_count": 1600, "syn_count": 0, "syn_ack_count": 0, "ack_count": 0, "fin_count": 0, "rst_count": 0}
+        }
+      ]
+    }
+  ]
+}

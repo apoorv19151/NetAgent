@@ -1,5 +1,97 @@
 # Improvement Changelog
 
+## [2026-08-31] Decision: Introduce risk-weighted agent flow selection
+
+**What we did:** Added an advanced agent selector that ranks flows by
+security-relevant evidence before byte volume. The selector prioritizes SYN
+without SYN-ACK, resets, FIN+RST combinations, one-way traffic, UDP on port 443,
+and short high-packet flows.
+
+**Why:** The simple baseline selects top flows by total bytes. That is
+reproducible, but it can miss low-volume flows that are more important during
+security triage, such as failed connection attempts or ambiguous UDP/443
+traffic.
+
+**Evidence:** Added unit tests for the selector to confirm that low-volume
+SYN-without-response evidence is prioritized over a larger established session.
+The automated test suite passes with 29 tests. Final performance claims should
+come from the generated PCAP-derived benchmark, not from the small regression
+fixtures.
+
+**Decision:** Keep top-by-bytes as the simple baseline and use risk-weighted
+selection for the agent solution. The selection heuristic is intentionally
+transparent so judges can inspect why a flow was chosen.
+
+---
+
+## [2026-08-31] Decision: Add verification for unsupported protocol and intent claims
+
+**What we did:** Added a verification pass that scans LLM output for
+unsupported application-protocol claims such as HTTPS, DNS, DNS over HTTPS,
+QUIC, and TLS, plus unsupported intent claims such as malicious, attack,
+attacker, or compromise. If unsupported claims appear, the advanced agent flags
+them and sanitizes the final output to use evidence-grounded language.
+
+**Why:** The project's core promise is not merely faster summarization. It is
+safer triage. Flow evidence contains endpoints, ports, timing, byte counts,
+directional packet counts, and TCP flags. It does not decode payloads or prove
+intent. A useful agent should therefore catch claims that go beyond the
+available evidence.
+
+**Evidence:** The saved baseline trajectory shows the LLM referring to ordinary
+port-443 traffic as HTTPS-like and naming possible DNS over HTTPS from UDP/443.
+Those may be plausible, but they are not established by the supplied evidence.
+New tests cover verifier detection and sanitization of unsupported
+application-protocol and intent terms.
+
+**Decision:** Keep verification as a deterministic guard around LLM output. This
+is more reproducible than asking the same model to critique itself without a
+clear rule.
+
+---
+
+## [2026-08-31] Decision: Keep the human checkpoint lightweight and explicit
+
+**What we did:** Added a human checkpoint to the advanced-agent result and
+trajectory. Automated output may call a flow suspicious, anomalous, or worth
+investigation, but it must not make a final malicious label without a qualified
+human review.
+
+**Why:** The hackathon ground rules require controlled consequential actions
+and qualified review for sensitive workflows. Network triage can influence
+incident-response actions, so the agent should make escalation boundaries
+visible.
+
+**Evidence:** `agent/advanced.py` records the checkpoint in the final JSON and
+in the JSONL trajectory. Tests confirm the checkpoint is included.
+
+**Decision:** Keep this as an explicit review gate rather than building a large
+approval UI. For the hackathon scope, the important behavior is that the agent
+does not silently convert weak evidence into consequential conclusions.
+
+---
+
+## [2026-08-31] Learning: Do not add payload or application-protocol inference yet
+
+**What we tried:** Considered making the advanced agent infer application
+protocols from ports and flow shapes so the report would sound richer.
+
+**Why we removed it:** That would make the output more polished but less
+truthful. The current parser does not decode payloads, TLS handshakes, DNS
+messages, HTTP headers, or QUIC frames. Inferring those labels from ports would
+directly recreate the hallucination failure mode the project is trying to
+avoid.
+
+**Evidence:** The verifier and evaluation cases now treat unsupported
+application-protocol claims as a failure condition. UDP on port 443 is surfaced
+as ambiguous rather than labeled QUIC, DNS over HTTPS, or HTTPS.
+
+**Decision:** Defer payload decoding and application identification until the
+evidence layer can support it directly. For this submission, the hot take is
+that a reliable network agent should often say less, with better traceability.
+
+---
+
 ## [2026-08-30] Decision: Establish deterministic LLM baseline
 
 **What we did:** Added a baseline network-analysis agent that converts
