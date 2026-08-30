@@ -29,7 +29,7 @@ snapshot is available in `requirements.txt`.
 Expected result:
 
 ```text
-29 passed
+33 passed
 ```
 
 Scapy may emit a cryptography deprecation warning. It does not affect the
@@ -150,13 +150,15 @@ cases:
 
 The generated PCAP files cover controlled edge cases such as SYN without
 response, RST without context, UDP/443 ambiguity, one-way UDP, short bursty TCP,
-and a clean large download. Use the real capture separately as a scale and
-messiness check.
+a clean large download, repeated SYN probes, FIN/RST teardown, and IPv6 TCP/UDP
+variants. Use the real capture separately as a scale and messiness check.
 
 For machine-readable output:
 
 ```bash
-.venv/bin/python evaluation/evaluate.py --json
+.venv/bin/python evaluation/evaluate.py \
+  --cases evaluation/cases/generated_security_flow_cases.json \
+  --json
 ```
 
 ## Add New Edge-Case PCAPs

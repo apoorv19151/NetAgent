@@ -35,7 +35,7 @@ The controlled benchmark is generated with:
 .venv/bin/python evaluation/evaluate.py --cases evaluation/cases/generated_security_flow_cases.json
 ```
 
-It currently covers six labelable edge cases:
+It currently covers ten labelable edge cases:
 
 - SYN without response hidden behind benign bulk traffic.
 - RST/ACK without enough context to infer intent.
@@ -43,13 +43,17 @@ It currently covers six labelable edge cases:
 - One-way UDP with no observed response.
 - Short bursty TCP activity.
 - Clean large download that should remain useful context, not automatic risk.
+- Repeated unanswered SYN probes across multiple destination ports.
+- FIN/RST teardown behavior.
+- IPv6 UDP/443 ambiguity.
+- IPv6 TCP SYN without response.
 
 Current generated benchmark result:
 
 | Check | Simple baseline | Agent solution | Why It Matters |
 |---|---:|---:|---|
-| Cases where all labeled flows were selected (n=6) | 1/6 | 6/6 | Tests whether the selector surfaces the analyst-labeled flow before summarization |
-| Unsupported-claim checks passed (n=6) | Not present | 6/6 | Tests whether the agent catches protocol or intent claims unsupported by flow evidence |
+| Cases where all labeled flows were selected (n=10) | 1/10 | 10/10 | Tests whether the selector surfaces the analyst-labeled flow before summarization |
+| Unsupported-claim checks passed (n=10) | Not present | 10/10 | Tests whether the agent catches protocol or intent claims unsupported by flow evidence |
 
 These cases are synthetic by design. That makes the expected flow labels
 auditable and reproducible. The real capture below is used separately to show
@@ -94,5 +98,6 @@ export GROQ_API_KEY="..."
 For the labeled benchmark:
 
 ```bash
-.venv/bin/python evaluation/evaluate.py --cases evaluation/cases/security_flow_cases.json
+.venv/bin/python tools/generate_eval_pcaps.py
+.venv/bin/python evaluation/evaluate.py --cases evaluation/cases/generated_security_flow_cases.json
 ```

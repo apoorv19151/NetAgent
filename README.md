@@ -92,7 +92,8 @@ capture shows the workflow still runs on messy traffic at realistic scale.
 python3.12 -m venv .venv
 .venv/bin/python -m pip install -e ".[dev]"
 .venv/bin/python -m pytest -q
-.venv/bin/python evaluation/evaluate.py
+.venv/bin/python tools/generate_eval_pcaps.py
+.venv/bin/python evaluation/evaluate.py --cases evaluation/cases/generated_security_flow_cases.json
 ```
 
 To summarize a PCAP without an LLM call:

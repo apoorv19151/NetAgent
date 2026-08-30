@@ -144,12 +144,12 @@ def evaluate_cases(cases_path: str) -> dict[str, Any]:
 def print_evaluation(result: dict[str, Any]) -> None:
     summary = result["summary"]
 
-    print("=== NetAgent Starter Evaluation ===")
+    print("=== NetAgent Generated Benchmark ===")
     print()
     print(
-        "These are small labeled fixtures for regression testing the "
-        "triage logic. Replace or extend them with generated PCAP-derived "
-        "cases for the final benchmark."
+        "These are controlled, labeled synthetic PCAP cases for testing "
+        "whether the agent selects security-relevant flow evidence and "
+        "catches unsupported claims."
     )
     print()
     print("| Check | Simple baseline | Agent solution | Why it matters |")
