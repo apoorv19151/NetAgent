@@ -1,5 +1,28 @@
 # Improvement Changelog
 
+## [2026-08-30] Decision: Introduce a structured flow evidence layer
+
+**What we did:** Added an evidence adapter that converts aggregated `Flow`
+objects into plain structured dictionaries suitable for downstream analysis
+and LLM reasoning. The evidence preserves flow endpoints, protocol, timing,
+packet and byte totals, directional statistics, and observed TCP flags.
+
+**Why:** The packet parser and flow engine should remain independent of the
+reasoning layer. A dedicated evidence representation provides a stable
+interface between deterministic network analysis and the future AI agent,
+without exposing internal domain objects directly to the LLM.
+
+**Evidence:** Added tests covering preservation of flow statistics,
+IPv4/IPv6 endpoints, directional TCP observations, and flow ordering.
+The complete automated test suite passes with 20 tests. The real PCAP was
+also converted from 60 aggregated flows into 60 structured evidence objects.
+
+**Decision:** Use structured flow evidence as the interface between the
+deterministic NetAgent network engine and downstream AI reasoning. Keep
+observations separate from interpretations, hypotheses, and conclusions.
+
+---
+
 ## [2026-08-30] Decision: Validate IPv6 parsing and flow aggregation against real PCAP traffic
 
 **What we did:** Added IPv6 TCP and UDP parsing and flow-aggregation coverage, then
