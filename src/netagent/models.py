@@ -46,4 +46,3 @@ class Flow:
     @property
     def total_bytes(self) -> int:
         return self.a_to_b.byte_count + self.b_to_a.byte_count
-    
