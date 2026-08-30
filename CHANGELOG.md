@@ -1,5 +1,26 @@
 # Improvement Changelog
 
+## [2026-08-30] Decision: Establish deterministic LLM baseline
+
+**What we did:** Added a baseline network-analysis agent that converts
+aggregated flow evidence into structured JSON and sends a bounded,
+deterministically selected subset to the LLM.
+
+**Selection:** The baseline analyzes the 10 flows with the highest total
+observed bytes, with `flow_id` used as a deterministic tie-breaker.
+
+**Why:** Sending all 60 flows exceeded the available Groq request budget.
+The baseline therefore uses a reproducible bounded selection strategy.
+
+**Evidence:** The real PCAP contains 60 flows from 709 parsed packets.
+The baseline successfully analyzed 10 selected flows using
+`openai/gpt-oss-120b`.
+
+**Decision:** Keep selection deterministic for the baseline. Adaptive
+investigation and prioritization are reserved for the advanced agent.
+
+---
+
 ## [2026-08-30] Decision: Introduce a structured flow evidence layer
 
 **What we did:** Added an evidence adapter that converts aggregated `Flow`

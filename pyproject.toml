@@ -9,6 +9,7 @@ description = "AI-assisted network packet capture analysis"
 requires-python = ">=3.12"
 dependencies = [
     "scapy==2.7.0",
+    "groq==1.7.0",
 ]
 
 [project.optional-dependencies]
@@ -18,4 +19,3 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
-
