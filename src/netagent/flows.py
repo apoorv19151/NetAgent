@@ -1,11 +1,11 @@
 from collections import OrderedDict
 from .models import DirectionStats, Flow, Packet
 
-def _endpoint(packet: Packet) -> tuple[str, int | None]:
+def _source_endpoint(packet: Packet) -> tuple[str, int | None]:
     return packet.src_ip, packet.src_port
 
 def _flow_key(packet: Packet) -> tuple:
-    forward = _endpoint(packet)
+    forward = _source_endpoint(packet)
     reverse = (packet.dst_ip, packet.dst_port)
 
     endpoints = sorted([forward, reverse])
@@ -24,15 +24,19 @@ def _update_direction(stats: DirectionStats, packet: Packet) -> None:
 
     flags = packet.tcp_flags
 
-    if flags == "S":
+    if "S" in flags and "A" not in flags:
         stats.syn_count += 1
-    elif flags == "SA":
+
+    if "S" in flags and "A" in flags:
         stats.syn_ack_count += 1
-    elif flags == "A":
+
+    if "A" in flags:
         stats.ack_count += 1
-    elif "F" in flags:
+
+    if "F" in flags:
         stats.fin_count += 1
-    elif "R" in flags:
+
+    if "R" in flags:
         stats.rst_count += 1
 
 def aggregate_flows(packets: list[Packet]) -> list[Flow]:
@@ -44,7 +48,7 @@ def aggregate_flows(packets: list[Packet]) -> list[Flow]:
         if key not in flows:
             endpoint_a, endpoint_b = sorted(
                 [
-                    _endpoint(packet),
+                    _source_endpoint(packet),
                     (packet.dst_ip, packet.dst_port),
                 ]
             )
@@ -67,7 +71,7 @@ def aggregate_flows(packets: list[Packet]) -> list[Flow]:
         flow.start_time = min(flow.start_time, packet.timestamp)
         flow.end_time = max(flow.end_time, packet.timestamp)
 
-        packet_endpoint = _endpoint(packet)
+        packet_endpoint = _source_endpoint(packet)
         endpoint_a = (flow.endpoint_a_ip, flow.endpoint_a_port)
         endpoint_b = (flow.endpoint_b_ip, flow.endpoint_b_port)
 

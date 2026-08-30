@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 trajectories/*.jsonl
 *.egg-info/
+data/**/*.pcap
+data/**/*.pcapng
