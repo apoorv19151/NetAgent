@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import copy
 import json
 import os
@@ -112,6 +113,14 @@ def verify_analysis(
     analysis: dict[str, Any],
     evidence: list[dict[str, Any]],
 ) -> dict[str, Any]:
+    """
+    Deterministic, rule-based guardrail that validates LLM-generated
+    analysis against predefined rules.
+
+    Detects unsupported application protocol and intent claims using
+    keyword matching, and identifies referenced flow IDs in the evidence.
+    """
+
     flow_ids = {flow["flow_id"] for flow in evidence}
     text = "\n".join(_strings_from_json(analysis)).lower()
     unsupported_claims = []
@@ -145,7 +154,7 @@ def verify_analysis(
 
     referenced_flow_ids = {
         token
-        for token in text.replace('"', " ").replace("'", " ").split()
+        for token in re.split(r"[\s,.;:(){}\[\]\"']+", text)
         if token in flow_ids
     }
 
@@ -161,7 +170,7 @@ def _replace_case_insensitive(text: str, term: str, replacement: str) -> str:
     index = lowered.find(term)
 
     while index != -1:
-        text = text[:index] + replacement + text[index + len(term) :]
+        text = text[:index] + replacement + text[index + len(term):]
         lowered = text.lower()
         index = lowered.find(term, index + len(replacement))
 
