@@ -81,30 +81,3 @@ def select_baseline_flows(evidence: list[dict], limit: int = 10) -> list[dict]:
         evidence,
         key=lambda flow: (-flow["total_bytes"], flow["flow_id"]),
     )[:limit]
-
-def main() -> None:
-    from netagent.evidence import flows_to_evidence
-    from netagent.flows import aggregate_flows
-    from netagent.parser import parse_pcap
-
-    import sys
-
-    if len(sys.argv) != 2:
-        print("Usage: python agent/analyzer.py <pcap>")
-        raise SystemExit(1)
-
-    packets = parse_pcap(sys.argv[1])
-    flows = aggregate_flows(packets)
-    evidence = flows_to_evidence(flows)
-
-    selected = select_baseline_flows(evidence)
-
-    print(f"Total flows: {len(evidence)}")
-    print(f"Baseline flows analyzed: {len(selected)}")
-
-    result = analyze_evidence(selected)
-
-    print(json.dumps(result, indent=2))
-
-if __name__ == "__main__":
-    main()

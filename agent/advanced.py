@@ -1,24 +1,10 @@
 from __future__ import annotations
 
-import re
 import copy
-import json
-import os
-import sys
-import time
-from pathlib import Path
+import re
 from typing import Any
 
-from agent.analyzer import (
-    MODEL_RATIONALE,
-    SYSTEM_PROMPT,
-    USER_PROMPT_TEMPLATE,
-    analyze_evidence,
-)
-from agent.trajectory import write_trajectory
-from netagent.evidence import flows_to_evidence
-from netagent.flows import aggregate_flows
-from netagent.parser import parse_pcap
+from agent.analyzer import analyze_evidence
 
 APPLICATION_PROTOCOL_TERMS = {
     "https": "port 443",
@@ -36,23 +22,6 @@ INTENT_TERMS = {
     "attacker": "source requiring investigation",
     "compromise": "possible compromise indicator",
 }
-
-def next_trajectory_path() -> str:
-    trajectory_dir = Path("trajectories")
-    trajectory_dir.mkdir(parents=True, exist_ok=True)
-
-    existing_numbers = []
-
-    for path in trajectory_dir.glob("advanced_run_*.jsonl"):
-        try:
-            number = int(path.stem.split("_")[-1])
-            existing_numbers.append(number)
-        except ValueError:
-            pass
-
-    next_number = max(existing_numbers, default=0) + 1
-
-    return str(trajectory_dir / f"advanced_run_{next_number:03d}.jsonl")
 
 def flow_priority(flow: dict[str, Any]) -> tuple[int, int, str]:
     score = 0
@@ -231,99 +200,3 @@ def analyze_with_verification(evidence: list[dict[str, Any]]) -> dict[str, Any]:
         "verification": verification,
         "final": final,
     }
-
-def main() -> None:
-    if len(sys.argv) != 2:
-        print("Usage: python -m agent.advanced <pcap>")
-        raise SystemExit(1)
-
-    path = sys.argv[1]
-    start = time.perf_counter()
-
-    trajectory = [
-        {
-            "step": "input",
-            "mode": "advanced",
-            "pcap": path,
-        }
-    ]
-
-    packets = parse_pcap(path)
-    flows = aggregate_flows(packets)
-    evidence = flows_to_evidence(flows)
-    selected = select_advanced_flows(evidence)
-    selected_flow_ids = [flow["flow_id"] for flow in selected]
-
-    trajectory.extend(
-        [
-            {
-                "step": "parse",
-                "total_packets": len(packets),
-            },
-            {
-                "step": "aggregate",
-                "total_flows": len(flows),
-            },
-            {
-                "step": "selection",
-                "strategy": "risk_weighted_flags_udp443_one_way",
-                # Match the baseline evidence budget for a fair comparison.
-                "limit": 10,
-                "selected_flow_ids": selected_flow_ids,
-            },
-            {
-                "step": "llm_input",
-                "model": os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
-                "model_rationale": MODEL_RATIONALE,
-                "system_prompt": SYSTEM_PROMPT,
-                "user_prompt_template": USER_PROMPT_TEMPLATE,
-                "flows_analyzed": len(selected),
-                "evidence": selected,
-            },
-        ]
-    )
-
-    result = analyze_with_verification(selected)
-    elapsed = time.perf_counter() - start
-
-    trajectory.extend(
-        [
-            {
-                "step": "llm_output",
-                "analysis": result["draft"],
-            },
-            {
-                "step": "verification",
-                "result": result["verification"],
-            },
-            {
-                "step": "human_checkpoint",
-                "required_before_malicious_label": True,
-            },
-            {
-                "step": "complete",
-                "runtime_seconds": elapsed,
-            },
-        ]
-    )
-
-    trajectory_path = next_trajectory_path()
-    write_trajectory(trajectory_path, trajectory)
-
-    output = {
-        "mode": "advanced",
-        "pcap": path,
-        "total_packets": len(packets),
-        "total_flows": len(flows),
-        "analyzed_flows": len(selected),
-        "selected_flow_ids": selected_flow_ids,
-        "runtime_seconds": elapsed,
-        "trajectory": trajectory_path,
-        "verification": result["verification"],
-        "analysis": result["final"],
-    }
-
-    print(json.dumps(output, indent=2))
-
-if __name__ == "__main__":
-    main()
