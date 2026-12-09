@@ -1,0 +1,41 @@
+Packets parsed: 3
+Flows found:    2
+
+Protocols:
+  17: 3
+
+Flows:
+
+  flow-1
+    10.10.0.5:54000 ↔ 192.0.2.10:123
+    protocol: 17
+    duration: 0.100000s
+    packets:  2
+    bytes:    2056
+    A → B:    1 packets, 1028 bytes
+    B → A:    1 packets, 1028 bytes
+    SYN:      0
+    SYN-ACK:  0
+    FIN:      0
+    RST:      0
+
+  flow-2
+    10.10.0.5:55000 ↔ 198.51.100.30:4444
+    protocol: 17
+    duration: 0.000000s
+    packets:  1
+    bytes:    76
+    A → B:    1 packets, 76 bytes
+    B → A:    0 packets, 0 bytes
+    SYN:      0
+    SYN-ACK:  0
+    FIN:      0
+    RST:      0
+================================================================================
+UDP Conversations
+Filter:<No Filter>
+                                                           |       <-      | |       ->      | |     Total     |    Relative    |   Duration   |
+                                                           | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |      Start     |              |
+10.10.0.5:54000            <-> 192.0.2.10:123                   1 1,028 bytes       1 1,028 bytes       2 2,056 bytes     0.000000000         0.1000
+10.10.0.5:55000            <-> 198.51.100.30:4444               0 0 bytes         1 76 bytes        1 76 bytes      0.100000000         0.0000
+================================================================================

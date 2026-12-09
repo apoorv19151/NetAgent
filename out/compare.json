@@ -1,0 +1,193 @@
+{
+  "pcap": "data/generated/udp_443_ambiguous.pcap",
+  "total_flows": 2,
+  "flow_limit": 10,
+  "baseline": {
+    "selected_flow_ids": [
+      "flow-1",
+      "flow-2"
+    ],
+    "analysis": {
+      "analysis": [
+        {
+          "flow_id": "flow-1",
+          "observations": {
+            "protocol": "UDP",
+            "src_ip": "10.10.0.4",
+            "src_port": 52000,
+            "dst_ip": "192.0.2.53",
+            "dst_port": 53,
+            "packet_counts": {
+              "a_to_b": 1,
+              "b_to_a": 1
+            },
+            "byte_counts": {
+              "a_to_b": 1428,
+              "b_to_a": 1428
+            }
+          },
+          "interpretation": "Bidirectional UDP exchange consistent with a DNS query (request) and response.",
+          "security_relevance": "Normal traffic; no immediate security concerns."
+        },
+        {
+          "flow_id": "flow-2",
+          "observations": {
+            "protocol": "UDP",
+            "src_ip": "10.10.0.4",
+            "src_port": 53000,
+            "dst_ip": "203.0.113.44",
+            "dst_port": 443,
+            "packet_counts": {
+              "a_to_b": 0,
+              "b_to_a": 1
+            },
+            "byte_counts": {
+              "b_to_a": 108
+            }
+          },
+          "interpretation": "Single inbound UDP packet from external host on port 443 without a captured outbound request. Could represent a service that uses UDP on 443 (e.g., QUIC) or unsolicited traffic.",
+          "security_relevance": "Anomalous inbound UDP on a typically TCP port; requires investigation."
+        }
+      ],
+      "summary": "The capture contains a typical DNS exchange and an unexpected inbound UDP packet on port 443. The DNS flow appears benign, while the UDP inbound flow is the most security-relevant behavior and should be examined further.",
+      "recommendations": [
+        "Verify whether the internal host is intended to communicate with 203.0.113.44 using UDP (e.g., QUIC).",
+        "Inspect application logs for traffic on port 443 UDP.",
+        "Consider applying firewall rules to restrict unsolicited inbound UDP on non-standard services."
+      ]
+    }
+  },
+  "advanced": {
+    "selected_flow_ids": [
+      "flow-2",
+      "flow-1"
+    ],
+    "analysis": {
+      "analysis": [
+        {
+          "flow_id": "flow-2",
+          "observations": [
+            "protocol is 17 (UDP)",
+            "single packet observed from endpoint_b (203.0.113.44:443) to endpoint_a (10.10.0.4:53000)",
+            "packet size 108 bytes",
+            "no packets observed from endpoint_a to endpoint_b",
+            "all TCP flag counters are zero (consistent with UDP)"
+          ],
+          "interpretations": [
+            "Inbound UDP packet to an internal host on a high source port (443) without a preceding request is unusual",
+            "The lack of a corresponding outbound packet suggests the packet was unsolicited"
+          ],
+          "security_relevance": "potentially suspicious inbound UDP traffic; requires investigation to determine if it is benign (e.g., misrouted traffic) or part of a scanning/flood activity"
+        },
+        {
+          "flow_id": "flow-1",
+          "observations": [
+            "protocol is 17 (UDP)",
+            "two packets: one from endpoint_a (10.10.0.4:52000) to endpoint_b (192.0.2.53:53) and one reply in the opposite direction",
+            "each packet is 1,428 bytes",
+            "duration 0.1 seconds",
+            "no TCP flag counters set (consistent with UDP)"
+          ],
+          "interpretations": [
+            "Pattern matches a typical DNS query (client to DNS server) and response (server to client)",
+            "Packet size suggests a DNS response containing multiple resource records or DNSSEC data"
+          ],
+          "security_relevance": "appears to be normal DNS activity; no immediate security concerns identified"
+        }
+      ]
+    }
+  }
+}
+{
+  "pcap": "data/generated/fin_rst_teardown.pcap",
+  "total_flows": 2,
+  "flow_limit": 10,
+  "baseline": {
+    "selected_flow_ids": [
+      "flow-1",
+      "flow-2"
+    ],
+    "analysis": {
+      "flows": [
+        {
+          "flow_id": "flow-1",
+          "observations": [
+            "protocol = TCP (6)",
+            "client (10.10.0.9:50005) sent 1 SYN, 2 ACK, 1 FIN",
+            "server (203.0.113.15:443) sent 1 SYN\u2011ACK, 3 ACK, 1 FIN",
+            "total packets = 6, total bytes = 2440",
+            "client \u2192 server bytes = 120, server \u2192 client bytes = 2320",
+            "no RST packets observed"
+          ],
+          "interpretations": [
+            "Three\u2011way handshake completed (SYN, SYN\u2011ACK, ACK) \u2013 normal connection establishment",
+            "FIN exchanged by both endpoints indicates orderly connection termination",
+            "Byte asymmetry (server sending far more data) is typical for a client\u2011initiated request to a service",
+            "No immediate security concerns evident"
+          ]
+        },
+        {
+          "flow_id": "flow-2",
+          "observations": [
+            "protocol = TCP (6)",
+            "client (10.10.0.9:58000) sent 1 SYN, 1 ACK, 1 FIN",
+            "server (198.51.100.51:8443) sent 1 SYN\u2011ACK, 2 ACK, 1 RST",
+            "total packets = 4, total bytes = 160",
+            "client \u2192 server bytes = 80, server \u2192 client bytes = 80",
+            "RST flag observed only from server side"
+          ],
+          "interpretations": [
+            "Three\u2011way handshake completed (SYN, SYN\u2011ACK, ACK) \u2013 connection was established",
+            "Client sent FIN shortly after handshake, suggesting an early termination request",
+            "Server responded with an RST instead of a FIN, which is atypical; this could indicate an abrupt abort, a protocol mismatch, or a defensive reset",
+            "The presence of both FIN (client) and RST (server) in the same short flow is potentially suspicious and may warrant further investigation"
+          ]
+        }
+      ],
+      "summary": "Both flows show completed TCP handshakes. Flow\u20111 exhibits normal establishment and graceful teardown. Flow\u20112 includes an early client FIN followed by a server\u2011initiated RST, an anomalous pattern that may merit additional analysis."
+    }
+  },
+  "advanced": {
+    "selected_flow_ids": [
+      "flow-2",
+      "flow-1"
+    ],
+    "analysis": {
+      "analysis": [
+        {
+          "flow_id": "flow-2",
+          "observations": [
+            "protocol TCP (6)",
+            "src 10.10.0.9:58000 -> dst 198.51.100.51:8443",
+            "total_packets 4, total_bytes 160",
+            "a_to_b: SYN=1, ACK=1, FIN=1",
+            "b_to_a: SYN-ACK=1, ACK=2, RST=1"
+          ],
+          "interpretations": [
+            "Handshake includes SYN, SYN-ACK, ACK, then client sends FIN before any payload (byte_count 80 each direction)",
+            "Server responds with RST after ACK, which is atypical for a normal connection",
+            "The combination of early FIN and immediate RST may indicate a connection probe or rejected service on port 8443"
+          ],
+          "security_relevance": "anomalous behavior; requires investigation"
+        },
+        {
+          "flow_id": "flow-1",
+          "observations": [
+            "protocol TCP (6)",
+            "src 10.10.0.9:50005 -> dst 203.0.113.15:443",
+            "total_packets 6, total_bytes 2440",
+            "a_to_b: SYN=1, ACK=2, FIN=1",
+            "b_to_a: SYN-ACK=1, ACK=3, FIN=1"
+          ],
+          "interpretations": [
+            "Standard three-way handshake followed by orderly FIN exchange",
+            "Byte counts (120 from client, 2320 from server) suggest data transfer typical of a TLS session",
+            "No abnormal flags (RST) observed"
+          ],
+          "security_relevance": "normal behavior"
+        }
+      ],
+      "summary": "The most security-relevant behavior is the anomalous FIN/RST pattern in flow-2 to port 8443, which may represent a probing or rejected connection and warrants further investigation."
+    }
+  }
+}
